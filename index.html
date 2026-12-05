@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Atomic Bomberman v1.13</title>
+<title>Atomic Bomberman v1.14</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0612}
 html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
 canvas{width:min(100vw,177.78vh);aspect-ratio:16/9;object-fit:fill;display:block;image-rendering:auto}
+#fs{position:fixed;right:60px;bottom:12px;width:40px;height:40px;border-radius:50%;border:1px solid #5a3f8a;background:rgba(10,6,18,.7);color:#e8e0f5;font-size:20px;cursor:pointer;z-index:5}
 #gear{position:fixed;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:1px solid #5a3f8a;background:rgba(10,6,18,.7);color:#e8e0f5;font-size:20px;cursor:pointer;z-index:5}
 #set{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,3,20,.78);z-index:9;color:#e8e0f5;font-family:Arial,sans-serif}
 #set .card{width:min(520px,92vw);max-height:90vh;overflow:auto;padding:24px;border:1px solid #ff3d9a;border-radius:12px;background:#170f2b;box-shadow:0 0 40px rgba(255,61,154,.3)}
@@ -33,13 +34,14 @@ canvas{width:min(100vw,177.78vh);aspect-ratio:16/9;object-fit:fill;display:block
 #ed table{width:100%;border-collapse:collapse;margin-top:6px}#ed td,#ed th{padding:2px 4px;font-size:12px;text-align:left}#ed td input[type=number]{width:46px;background:#0d0820;color:#e8e0f5;border:1px solid #5a3f8a;border-radius:4px}
 #ed .ic,#ed .ic0{zoom:.8}
 #set p{font-size:13px;color:#a99cc4;line-height:1.5;margin:10px 0 0}
-</style></head><body><canvas id="c"></canvas><button id="gear" title="Settings (Esc)">&#9881;</button>
+</style></head><body><canvas id="c"></canvas><button id="gear" title="Settings (Esc)">&#9881;</button><button id="fs" title="Fullscreen (F)">&#x26F6;</button>
 <div id="set"><div class="card" id="setcard"><h2>Atomic Bomberman v1.4</h2>
 <label>Sound effects <output id="o_sfx"></output><input id="v_sfx" type="range" min="0" max="100"></label>
 <label>Music <output id="o_mus"></output><input id="v_mus" type="range" min="0" max="100"></label>
 <label>CPU difficulty<select id="diff"><option value="0">Easy - basic moves only</option><option value="1">Normal - trigger, punch, picks up powerups</option><option value="2">Hard - also grab &amp; throw, fast reactions</option></select></label>
 <label><input type="checkbox" id="goldon" checked> Gold Bomberman bonus roulette after each match</label>
 <p id="ast"></p><p><b>P1</b> Arrows / WASD move, Space or J drops a bomb (walk into a bomb after picking up the boot to kick it). <b>K</b> / <b>X</b> / Shift = action: detonate (trigger), pick up and throw (grab), punch a bomb in front of you. Jelly bombs bounce when kicked. After a match the winner becomes the <b>Gold Bomberman</b> and spins the bonus roulette wheel for a starting powerup in the next match (toggle above). <b>Title:</b> Enter start, 1-3 CPU opponents, Left/Right pick a stage (scheme). <b>M</b> mute, <b>Esc</b> settings.</p>
+<button id="fsbtn">Toggle fullscreen (F)</button>
 <button id="edbtn">Map editor</button>
 <button id="edback" style="display:none">Back to map editor</button>
 <button id="guidebtn">Powerup guide</button>
@@ -131,12 +133,19 @@ try{(function(){const A=window.ABDATA&&ABDATA.anis&&ABDATA.anis.POWERS;if(A){con
   '<h3>Diseases</h3><ul><li>Each lasts 10 seconds and you can have several at once.</li><li>Touching another player passes your diseases on. A disease has to be caught for a moment before it can be passed again.</li><li>Picking up a powerup has a 1 in 10 chance of curing you.</li></ul>'+
   '<h3>Stun</h3><ul><li>A thrown or punched bomb that lands on a player stuns them for about 2 seconds. They spin on the spot and cannot move or drop bombs.</li></ul>'+
   '<h3>Gold Bomberman</h3><ul><li>When a match ends, the winner spins the bonus wheel. The prize is a free powerup (or the Brake) for the next match. You can turn this off in the settings.</li></ul>'+
-  '<h3>Controls</h3><ul><li>Move: arrow keys or WASD</li><li>Drop bomb / Spooge: Space or J</li><li>Action (detonate, grab and throw, punch): K, X or Shift</li><li>Settings menu: Esc. Mute: M</li></ul>'}];
+  '<h3>Controls</h3><ul><li>Move: arrow keys or WASD</li><li>Drop bomb / Spooge: Space or J</li><li>Action (detonate, grab and throw, punch): K, X or Shift</li><li>Settings menu: Esc. Mute: M. Fullscreen: F or double-click the game</li></ul>'}];
  let cur=0;function show(n){cur=n;$('gbody').innerHTML=P[n].h();$('gtabs').innerHTML=P.map((p,i)=>'<button class="'+(i===n?'on':'')+'" data-i="'+i+'">'+p.t+'</button>').join('');[...$('gtabs').children].forEach(b=>b.onclick=()=>show(+b.dataset.i))}
  $('guidebtn').onclick=()=>{$('setcard').style.display='none';$('guide').style.display='block';show(0)};
  $('gback').onclick=()=>{$('guide').style.display='none';$('setcard').style.display=''};
 })()}catch(e){console.warn('guide init failed',e)}
 
+
+/* ---------- fullscreen ---------- */
+function toggleFS(){const d=document,r=d.documentElement;try{if(!d.fullscreenElement&&!d.webkitFullscreenElement){const p=(r.requestFullscreen||r.webkitRequestFullscreen).call(r);if(p&&p.then)p.then(()=>{try{navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock(['Escape']).catch(()=>{})}catch(e){}}).catch(()=>{})}else{try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(e){}(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}catch(e){}}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('fs').textContent=on?'\u2715':'\u26F6';$('fs').title=on?'Exit fullscreen (F)':'Fullscreen (F)'}));
+$('fs').onclick=e=>{toggleFS();e.target.blur()};$('fsbtn').onclick=toggleFS;$('fs').onmousedown=e=>e.preventDefault();
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const t=(document.activeElement&&document.activeElement.tagName)||'';if(t!=='INPUT'&&t!=='TEXTAREA'&&t!=='SELECT'){e.preventDefault();toggleFS()}}});
+C.addEventListener('dblclick',toggleFS);
 /* ---------- map editor ---------- */
 let edOpen=false,EDW=null,testMap=null,testMode=false,svTest=null,edDown=false,edBtn=0,edTool='#',edHist=[],edHover=null;
 const EOX=20,EOY=64,PUN=['Extra Bomb','Longer Flame','Disease','Boot (kick)','Skates','Boxing Glove','Grab Glove','Spooge','Golden Flame','Trigger','Jelly Bombs','Ebola','Random'],PUS=['power bomb','power flame','power disease','power kicker','power skate','power punch','power grab','power spooge','power goldflame','power trigger','power jelly','power disease3','power random'];
@@ -356,7 +365,7 @@ function render0(){X.save();X.clearRect(0,0,W,H);
  X.textAlign='center';
  if(st==='over'&&rdraw&&ART&&ART.dr.complete){X.drawImage(ART.dr,0,0,W,H);X.restore();return}
  if(st==='roulette'){drawRoulette();X.restore();return}
- if(st==='title'){if(ART){X.fillStyle='rgba(0,0,0,.65)';X.fillRect(0,H*.7,W,H*.3)}else{X.fillStyle='#34e0ff';X.font='bold '+(W/11|0)+'px Impact,sans-serif';X.fillText('ATOMIC',W/2,H*.3);X.fillStyle='#ff3d9a';X.fillText('BOMBERMAN',W/2,H*.5)}X.textAlign='center';X.fillStyle='#ffd34d';X.font=(W/40|0)+'px Arial';X.fillText('ENTER / SPACE to start  -  CPU opponents: '+nCpu+' (keys 1-3)',W/2,H*.75);X.fillStyle='#a99cc4';X.font=(W/55|0)+'px Arial';X.fillText('Stage (Left/Right): '+(SCH?SCH[schI].n+(SCH[schI].custom?' (custom)':''):'classic'),W/2,H*.8);X.fillText('First to 3 wins.  CPU: '+['Easy','Normal','Hard'][DIFF]+'  (gear icon: settings, E: map editor)',W/2,H*.86);X.restore();return}
+ if(st==='title'){if(ART){X.fillStyle='rgba(0,0,0,.65)';X.fillRect(0,H*.7,W,H*.3)}else{X.fillStyle='#34e0ff';X.font='bold '+(W/11|0)+'px Impact,sans-serif';X.fillText('ATOMIC',W/2,H*.3);X.fillStyle='#ff3d9a';X.fillText('BOMBERMAN',W/2,H*.5)}X.textAlign='center';X.fillStyle='#ffd34d';X.font=(W/40|0)+'px Arial';X.fillText('ENTER / SPACE to start  -  CPU opponents: '+nCpu+' (keys 1-3)',W/2,H*.75);X.fillStyle='#a99cc4';X.font=(W/55|0)+'px Arial';X.fillText('Stage (Left/Right): '+(SCH?SCH[schI].n+(SCH[schI].custom?' (custom)':''):'classic'),W/2,H*.8);X.fillText('First to 3 wins.  CPU: '+['Easy','Normal','Hard'][DIFF]+'  (gear: settings, E: map editor, F: fullscreen)',W/2,H*.86);X.restore();return}
  if(st==='match'){const w=Math.max(0,wins.indexOf(Math.max(...wins))),y=ART?.93:.5;X.lineWidth=6;X.strokeStyle='#000';X.fillStyle='#ffd34d';X.font='bold '+(H/13|0)+'px Impact,Arial';const t=NAMES[w]+' WINS THE MATCH!';X.strokeText(t,W/2,H*y);X.fillText(t,W/2,H*y);X.font=(H/30|0)+'px Arial';X.fillStyle='#fff';X.lineWidth=4;X.strokeText('ENTER: match results',W/2,H*(y+.05));X.fillText('ENTER: match results',W/2,H*(y+.05));X.restore();return}
  if(st==='results'){drawResults();X.restore();return}
  if(shake>0)X.translate((R()-.5)*8*shake*4,(R()-.5)*8*shake*4);
@@ -371,7 +380,7 @@ function render0(){X.save();X.clearRect(0,0,W,H);
  ps.forEach((p,i)=>{X.fillStyle=COL[i];const lx=10+i*(W/4);X.fillText(NAMES[i]+(gold&&gold.i===i?' GOLD':'')+'  wins '+wins[i],lx,H*.05);X.font=(H/42|0)+'px Arial';X.fillText('B'+p.nb+' F'+p.fire+' S'+p.spd+[p.kick&&'Kick',p.punch&&'Punch',p.grab&&'Grab',p.trig&&'Trig',p.jelly&&'Jelly',p.spoog&&'Spooge',p.gold&&'MaxFlame',sick(p)&&'SICK'].filter(Boolean).map(t=>' '+t).join(''),lx,H*.085);X.font='bold '+(H/28|0)+'px Arial'});
  X.textAlign='center';if(hurry&&tm%40<24){X.fillStyle='#ff3d5a';X.font='bold '+(H/12|0)+'px Impact';X.fillText('HURRY!',W/2,H*.5)}
  if(st==='over'){X.fillStyle='rgba(8,3,20,.6)';X.fillRect(0,H*.4,W,H*.2);X.fillStyle='#ffd34d';X.font='bold '+(H/14|0)+'px Impact';X.fillText(msg,W/2,H*.53)}}
-const VER='v1.13';
+const VER='v1.14';
 function render(){render0();X.save();
  if(demo&&tm%90<60){X.textAlign='center';X.font='bold '+(H/11|0)+'px Impact,Arial';X.lineWidth=7;X.strokeStyle='#000';X.fillStyle='#ffd34d';X.strokeText('PRESS ENTER TO PLAY',W/2,H*.52);X.fillText('PRESS ENTER TO PLAY',W/2,H*.52)}
  if(testMode){X.textAlign='center';X.font='bold '+(H/38|0)+'px Arial';X.lineWidth=3;X.strokeStyle='rgba(0,0,0,.8)';X.fillStyle='#7dff6a';X.strokeText('TEST MAP  -  Esc: menu',W/2,H*.988);X.fillText('TEST MAP  -  Esc: menu',W/2,H*.988)}
