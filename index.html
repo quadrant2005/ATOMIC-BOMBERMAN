@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Atomic Bomberman v1.15</title>
+<title>Atomic Bomberman v1.16</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0612}
 html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
@@ -38,7 +38,7 @@ canvas{width:min(100vw,177.78vh);aspect-ratio:16/9;object-fit:fill;display:block
 <div id="set"><div class="card" id="setcard"><h2>Atomic Bomberman v1.4</h2>
 <label>Sound effects <output id="o_sfx"></output><input id="v_sfx" type="range" min="0" max="100"></label>
 <label>Music <output id="o_mus"></output><input id="v_mus" type="range" min="0" max="100"></label>
-<label>CPU difficulty<select id="diff"><option value="0">Easy - basic moves only</option><option value="1">Normal - trigger, punch, picks up powerups</option><option value="2">Hard - also grab &amp; throw, fast reactions</option></select></label>
+<label>CPU difficulty<select id="diff"><option value="0">Easy - basic moves only</option><option value="1">Normal - trigger, punch, picks up powerups</option><option value="2">Hard - also grab &amp; throw, fast reactions</option><option value="3">Extreme - no mistakes, plays to win</option></select></label>
 <label><input type="checkbox" id="goldon" checked> Gold Bomberman bonus roulette after each match</label>
 <p id="ast"></p><p><b>P1</b> Arrows / WASD move, Space or J drops a bomb (walk into a bomb after picking up the boot to kick it). <b>K</b> / <b>X</b> / Shift = action: detonate (trigger), pick up and throw (grab), punch a bomb in front of you. Jelly bombs bounce when kicked. After a match the winner becomes the <b>Gold Bomberman</b> and spins the bonus roulette wheel for a starting powerup in the next match (toggle above). <b>Title:</b> Enter start, 1-3 CPU opponents, Left/Right pick a stage (scheme). <b>M</b> mute, <b>Esc</b> settings.</p>
 <button id="fsbtn">Toggle fullscreen (F)</button>
@@ -125,7 +125,7 @@ try{(function(){const A=window.ABDATA&&ABDATA.anis&&ABDATA.anis.POWERS;if(A){con
  {t:'Bad powerups & diseases',h:()=>
   row('power disease','D','Disease (skull)','Gives you one random disease for 10 seconds. Diseases are contagious: touch another player and you pass it on.')+
   row('power disease3','E','Ebola (super bad disease)','Gives you 2 or 3 diseases at once.')+
-  row('power random','?','Random','Gives you a random powerup. It could be great, or it could be a disease.')+
+  row('power random','?','Random','Gives you whatever powerup its icon is showing at the moment you step on it. The icon keeps changing, so time it well.')+
   row('power clog','-','Brake','Only comes from the Gold Bomberman bonus wheel. You start the next match slower.')+
   '<h3>The 12 diseases</h3><ul><li><b>Molasses</b>: you move much slower.</li><li><b>Crack</b>: you move very fast (cancels Molasses).</li><li><b>Constipation</b>: you cannot drop bombs.</li><li><b>Poops</b>: you drop all your bombs by yourself, one after another.</li><li><b>Crack + Poops</b>: both at the same time.</li><li><b>Short Flame</b>: your bombs only reach one square.</li><li><b>Short Fuse</b>: your bombs go off almost at once.</li><li><b>Swap</b>: you instantly swap places with a random player.</li><li><b>Hyper-Swap</b>: every player shuffles to a new position.</li><li><b>Reversed</b>: your controls are back to front.</li><li><b>Leprosy</b>: extremely contagious, it spreads to anyone close to you.</li><li><b>Invisible</b>: you almost vanish, and other players disappear from your view.</li><li><b>Duds</b>: your bombs fizzle, then explode 3 to 5 seconds late.</li></ul>'},
  {t:'How it works',h:()=>
@@ -251,7 +251,7 @@ $('edfile').onchange=async e=>{let n=0;for(const f of e.target.files){try{const 
 const TILE_SOLID=1,TILE_BRICK=2,FUSE=2,FLAME_T=.55,SPEED=[3.4,0,0];
 const STARTS=[[0,0],[GW-1,GH-1],[GW-1,0],[0,GH-1]],NAMES=['P1','CPU 2','CPU 3','CPU 4'],COL=['#34e0ff','#ff3d5a','#ffd34d','#7dff6a'],HUE=['none','hue-rotate(120deg)','hue-rotate(200deg)','hue-rotate(290deg)'];
 const BH=HUE.slice(),GOLDF='sepia(1) saturate(4) brightness(1.1)',RK=[0,1,2,3,5,6,7,8,9],RN=['Extra Bomb','Extra Flame','Skates','Boot (kick)','Boxing Glove (punch)','Grab Glove','Remote Trigger','Jelly Bombs','BRAKE (slower!)'];
-let gold=null,rw=null,goldOn=true,rdraw=false,DIFF=1;try{const v=localStorage.getItem('abdiff');DIFF=v===null?1:+v;if(!(DIFF>=0&&DIFF<=2))DIFF=1}catch(e){DIFF=1}
+let gold=null,rw=null,goldOn=true,rdraw=false,DIFF=1;try{const v=localStorage.getItem('abdiff');DIFF=v===null?1:+v;if(!(DIFF>=0&&DIFF<=3))DIFF=1}catch(e){DIFF=1}
 $('diff').value=DIFF;$('diff').onchange=e=>{DIFF=+e.target.value;try{localStorage.setItem('abdiff',DIFF)}catch(_){}};const VIC=[4,3,7,8];try{goldOn=localStorage.getItem('abgold')!=='0'}catch(e){}
 $('goldon').checked=goldOn;$('goldon').onchange=e=>{goldOn=e.target.checked;try{localStorage.setItem('abgold',goldOn?'1':'0')}catch(_){}};
 const SICKF='sepia(1) saturate(3) hue-rotate(40deg)',SID=[0,1,4,3,2,5,6,9,10,7,8,11,12],PN=['power bomb','power flame','power skate','power kicker','power disease','power punch','power grab','power trigger','power jelly','power spooge','power goldflame','power disease3','power random'],DN=['north','west','south','east'];
@@ -269,7 +269,7 @@ function free(x,y,p){const r=.4;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]])if
 function speedOf(p){let s=3.2+p.spd*.55;if(dis(p,0))s*=.45;if(dis(p,1))s*=1.9;return s}
 function move(p,dx,dy,dt){const d=speedOf(p)*dt;let nx=p.x+dx*d,ny=p.y+dy*d;
  if(free(nx,ny,p)){p.x=nx;p.y=ny;return true}
- if(p.kick||p.jelly){const cx=Math.floor(p.x+dx*.55),cy=Math.floor(p.y+dy*.55);const b=bombs.find(b=>!b.mv&&!b.fly&&!b.held&&Math.round(b.x)===cx&&Math.round(b.y)===cy&&!(b.ign&&b.ign.includes(p)));if(b&&!blocked(cx+dx,cy+dy,null)){b.mv=[dx,dy];sfx('BOMB_KICK')}}
+ if((p.kick||p.jelly)&&!p.ai){const cx=Math.floor(p.x+dx*.55),cy=Math.floor(p.y+dy*.55);const b=bombs.find(b=>!b.mv&&!b.fly&&!b.held&&Math.round(b.x)===cx&&Math.round(b.y)===cy&&!(b.ign&&b.ign.includes(p)));if(b&&!blocked(cx+dx,cy+dy,null)){b.mv=[dx,dy];sfx('BOMB_KICK')}}
  if(dx){const ty=Math.floor(p.y)+.5,o=ty-p.y;if(Math.abs(o)>.02&&Math.abs(o)<.5&&!blocked(Math.floor(p.x+dx*.6),Math.floor(ty),p))p.y+=Math.sign(o)*Math.min(Math.abs(o),d)}
  else if(dy){const tx=Math.floor(p.x)+.5,o=tx-p.x;if(Math.abs(o)>.02&&Math.abs(o)<.5&&!blocked(Math.floor(tx),Math.floor(p.y+dy*.6),p))p.x+=Math.sign(o)*Math.min(Math.abs(o),d)}
  return false}
@@ -306,14 +306,15 @@ const PDEF=[10,10,3,4,8,2,2,1,-2,-4,1,-4,-2],DNAME=['Molasses','Crack','Constipa
 const dis=(p,id)=>!!(p.ds&&p.ds[id]>0),sick=p=>!!p.ds&&Object.values(p.ds).some(v=>v>0);
 function placePU(sc){const br=[];for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(g[y][x]===TILE_BRICK)br.push([x,y]);for(let i=br.length-1;i>0;i--){const j=R()*(i+1)|0;[br[i],br[j]]=[br[j],br[i]]}
  for(let k=0;k<13;k++){const id=SID[k],q=sc&&sc.p.find(q=>q[0]===id);let n=q&&q[2]?q[3]:PDEF[id];if(q&&q[4])n=0;if(n<0){let c=0;for(let i=0;i<-n;i++)if(R()<.1)c++;n=c}while(n-->0&&br.length){const[x,y]=br.pop();hid[y][x]=k}}}
-function mkBomb(p,x,y){return{x,y,t:p.trig?(p.ai?FUSE+1.5:12):(dis(p,6)?.9:FUSE),r:dis(p,4)?1:p.gold?GW:p.fire,own:p,ign:[p],mv:null,jelly:p.jelly,trig:p.trig,dud:dis(p,11)}}
-function placeBomb(p,x,y){if(x<0||y<0||x>=GW||y>=GH||g[y][x]||fl[y][x]>0||bombs.some(o=>!o.fly&&!o.held&&Math.round(o.x)===x&&Math.round(o.y)===y)||bombs.filter(o=>o.own===p).length>=p.nb)return false;const b=mkBomb(p,x,y);b.ign=[];bombs.push(b);return true}
-function spoog(p){if(p.stun>0)return false;const cx=Math.floor(p.x),cy=Math.floor(p.y),dx=[0,-1,0,1][p.face],dy=[-1,0,1,0][p.face];if(!bombs.some(b=>b.own===p&&!b.fly&&!b.held&&Math.round(b.x)===cx&&Math.round(b.y)===cy))return false;let x=cx,y=cy,n=0;while(placeBomb(p,x+=dx,y+=dy))n++;if(n){sfx('BOMB_DROP');sfx('STRING')}return n>0}
+function mkBomb(p,x,y){return{x,y,t:p.trig?(p.ai?FUSE+1.5:12):(dis(p,6)?.9:FUSE),r:dis(p,4)?1:p.gold?GW:p.fire,own:p,ign:ps.filter(q=>q.alive&&Math.abs(q.x-(x+.5))<.9&&Math.abs(q.y-(y+.5))<.9),mv:null,jelly:p.jelly,trig:p.trig,dud:dis(p,11)}}
+function placeBomb(p,x,y){if(x<0||y<0||x>=GW||y>=GH||g[y][x]||fl[y][x]>0||bombs.some(o=>!o.fly&&!o.held&&Math.round(o.x)===x&&Math.round(o.y)===y)||bombs.filter(o=>o.own===p).length>=p.nb)return false;const b=mkBomb(p,x,y);bombs.push(b);return true}
+function spoog(p,maxN){if(p.stun>0)return false;const cx=Math.floor(p.x),cy=Math.floor(p.y),dx=[0,-1,0,1][p.face],dy=[-1,0,1,0][p.face];if(!bombs.some(b=>b.own===p&&!b.fly&&!b.held&&Math.round(b.x)===cx&&Math.round(b.y)===cy))return false;let x=cx,y=cy,n=0;while((maxN===undefined||n<maxN)&&placeBomb(p,x+=dx,y+=dy))n++;if(n){sfx('BOMB_DROP');sfx('STRING')}return n>0}
 function swapNow(p,hyper){const al=ps.filter(q=>q.alive);if(al.length<2)return;const oth=al.filter(q=>q!==p),grp=hyper?al:[p,oth[R()*oth.length|0]],pos=grp.map(q=>[q.x,q.y]);if(hyper){for(let i=pos.length-1;i>0;i--){const j=R()*(i+1)|0;[pos[i],pos[j]]=[pos[j],pos[i]]}}else pos.reverse();
  grp.forEach((q,i)=>{q.x=pos[i][0];q.y=pos[i][1];for(const b of bombs)if(Math.abs(b.x+.5-q.x)<.9&&Math.abs(b.y+.5-q.y)<.9){b.ign=b.ign||[];if(!b.ign.includes(q))b.ign.push(q)}});sfx('DISEASE')}
 function addD(p,id){if(id===5){addD(p,1);addD(p,3);return}if(id===7||id===12){swapNow(p,id===12);return}p.ds[id]=10;p.da[id]=0;if(id===1)p.ds[0]=0;if(id===0)p.ds[1]=0;if(id===2)p.ds[3]=0;if(id===3)p.ds[2]=0}
 function infect(p,n){let t=0;while(n>0&&t++<60){const id=R()*13|0;if(id!==7&&id!==12&&id!==5&&dis(p,id))continue;if(id===5&&dis(p,1)&&dis(p,3))continue;addD(p,id);n--}sfx('DISEASE')}
-function givePU(p,k,cx,cy){if(k===12){const o=[0,1,2,3,5,6,7,8,9,10,4];k=o[R()*o.length|0]}
+function givePU(p,k,cx,cy){if(window.__st){const kk=k===12?RCYC[(tm>>3)%12]:k;(window.__st.pick=window.__st.pick||[]).push({i:p.i,lv:p.lv,k:kk,rnd:k===12})}
+ if(k===12)k=RCYC[(tm>>3)%12];
  if(sick(p)&&R()<.1)p.ds={};
  if(k!==4&&k!==11)sfx('POWERUP');
  p.pc=(p.pc||0)+1;if(p.pc>=7&&(p.pc-7)%3===0)setTimeout(()=>sfx('AWESOME'),450);
@@ -338,37 +339,120 @@ function act(p){if(p.stun>0)return;const h=bombs.find(b=>b.held===p),cx=Math.flo
  if(p.grab){const b=bombs.find(b=>!b.fly&&!b.held&&Math.round(b.x)===cx&&Math.round(b.y)===cy);if(b){b.held=p;b.mv=null;p.anim={s:'pickup',t:0};sfx('GRAB');return}}
  if(p.punch){const b=bombs.find(b=>!b.fly&&!b.held&&Math.round(b.x)===cx+dx&&Math.round(b.y)===cy+dy);if(b){startFly(b,cx+dx,cy+dy,dx,dy);p.anim={s:'punch',t:0};sfx('PUNCH');return}}
  if(p.trig){const b=bombs.find(b=>b.own===p&&b.trig&&!b.fly&&!b.held&&b.t>.06);if(b)b.t=.05;else sfx('NOT_ALLOWED')}}
-function kill(p){if(!p.alive)return;p.alive=0;p.dead=0;sfx('BURN');for(const b of bombs){if(b.held===p)b.held=null;if(b.own===p&&b.trig){b.trig=false;b.t=Math.min(b.t,1.5)}}sfx('DIE');if(R()<.85)setTimeout(()=>sfx('TAUNT'),1100)}
-function danger(){const d=[];for(let y=0;y<GH;y++){d.push([]);for(let x=0;x<GW;x++)d[y].push(fl[y][x]>0?9:0)}
- for(const b of bombs){if(b.held)continue;const cx=Math.round(b.x),cy=Math.round(b.y);d[cy][cx]=b.t+1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let k=1;k<=b.r;k++){const x=cx+dx*k,y=cy+dy*k;if(x<0||y<0||x>=GW||y>=GH||g[y][x])break;d[y][x]=Math.max(d[y][x],b.t+1)}}return d}
-function bfs(sx,sy,goal,okFn){const q=[[sx,sy,null]],seen={};seen[sx+','+sy]=1;while(q.length){const[x,y,f]=q.shift();if(goal(x,y)&&(x!==sx||y!==sy))return f||[0,0];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(seen[k]||blocked(nx,ny,null)||!okFn(nx,ny))continue;seen[k]=1;q.push([nx,ny,f||[dx,dy]])}}return null}
-const LV=()=>demo?2:DIFF,DIRS=[[0,-1],[-1,0],[0,1],[1,0]];
-function think(p){const lv=LV(),cx=Math.floor(p.x),cy=Math.floor(p.y),d=danger(),safe=(x,y)=>!d[y][x];p.dir=[0,0];
- const h=bombs.find(b=>b.held===p);
- if(h){let bf=-1,bs=-1,bh=false,bsafe=false;
-  for(let f=0;f<4;f++){const[dx,dy]=DIRS[f],[lx,ly]=landing(cx,cy,dx,dy,h),fk2={x:lx,y:ly,r:h.r},ss=!inBlast(fk2,cx,cy),hit=ps.some(q=>q.alive&&q!==p&&inBlast(fk2,Math.floor(q.x),Math.floor(q.y))),sc=(ss?10:0)+(hit?5:0)+(Math.abs(lx-cx)+Math.abs(ly-cy))*.1;if(sc>bs){bs=sc;bf=f;bh=hit;bsafe=ss}}
-  if(bf>=0&&(h.t<1.3||(bh&&bsafe))&&R()<.9){p.face=bf;act(p)}return}
- if(lv>=1)for(const b of bombs)if(b.own===p&&b.trig&&!b.fly&&!b.held&&b.t>.06&&!inBlast(b,cx,cy)&&R()<.4)b.t=.05;
- if(!safe(cx,cy)){const esc=bfs(cx,cy,safe,(x,y)=>d[y][x]<9);if(esc)p.dir=esc;else if(lv>=2&&p.grab){const b=bombs.find(b=>!b.fly&&!b.held&&Math.round(b.x)===cx&&Math.round(b.y)===cy);if(b){b.held=p;b.mv=null;p.anim={s:'pickup',t:0};sfx('GRAB')}}return}
- if(R()<[.25,.05,0][lv])return;
- if(lv>=1&&p.punch)for(let f=0;f<4;f++){const[dx,dy]=DIRS[f],b=bombs.find(b=>!b.fly&&!b.held&&Math.round(b.x)===cx+dx&&Math.round(b.y)===cy+dy);if(!b)continue;const threat=b.t<2.2&&inBlast(b,cx,cy);let off=false;if(lv>=2){const[lx,ly]=landing(cx+dx,cy+dy,dx,dy,b),fk2={x:lx,y:ly,r:b.r};off=b.own!==p&&ps.some(q=>q.alive&&q!==p&&inBlast(fk2,Math.floor(q.x),Math.floor(q.y)))&&!inBlast(fk2,cx,cy)}if((threat||off)&&R()<.75){p.face=f;act(p);return}}
- const foe=ps.find(q=>q.alive&&q!==p&&Math.abs(Math.floor(q.x)-cx)+Math.abs(Math.floor(q.y)-cy)<=[1,2,2][lv]),brick=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>g[cy+b]&&g[cy+b][cx+a]===TILE_BRICK);
- if((brick||foe)&&bombs.filter(b=>b.own===p).length<p.nb){bombs.push({x:cx,y:cy,t:FUSE,r:dis(p,4)?1:p.gold?GW:p.fire,own:p,ign:[],mv:null,tmp:1});const d2=danger();bombs.pop();const esc=bfs(cx,cy,(x,y)=>!d2[y][x],(x,y)=>!d2[y][x]||d2[y][x]>=FUSE);if(esc&&R()<[.35,.6,.9][lv]){drop(p);p.dir=esc;return}}
- if(lv>=1&&R()<(lv===2?.8:.45)){const st2=bfs(cx,cy,(x,y)=>pu[y][x]>=0&&pu[y][x]!==4,(x,y)=>safe(x,y));if(st2&&(st2[0]||st2[1])){p.dir=st2;return}}
- p.dir=bfs(cx,cy,(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>g[y+b]&&g[y+b][x+a]===TILE_BRICK)||ps.some(q=>q.alive&&q!==p&&Math.floor(q.x)===x&&Math.floor(q.y)===y),(x,y)=>safe(x,y))||[0,0]}
+function kill(p){if(!p.alive)return;p.alive=0;p.dead=0;if(window.__st){const o=fo[Math.floor(p.y)]&&fo[Math.floor(p.y)][Math.floor(p.x)];window.__st.deaths.push({i:p.i,lv:p.lv,by:o,self:o===p.i,t:roundT,hurry:roundT>120})}sfx('BURN');for(const b of bombs){if(b.held===p)b.held=null;if(b.own===p&&b.trig){b.trig=false;b.t=Math.min(b.t,1.5)}}sfx('DIE');if(R()<.85)setTimeout(()=>sfx('TAUNT'),1100)}
+/* ---------- CPU AI v2: time-aware danger maps, chain reactions, trapping, powerup judgement ---------- */
+const DIRS=[[0,-1],[-1,0],[0,1],[1,0]],DIRS4=[[1,0],[-1,0],[0,1],[0,-1]];
+const RCYC=[4,3,1,5,2,0,8,6,9,10,11,7],PVAL={0:9,1:8,2:7,3:5,5:4,6:4,7:5,8:3,9:4,10:6},isBadK=k=>k===4||k===11;
+const AIP=[
+ {name:'Easy',   think:.32,idle:.30,wrong:.12,drop:.30,margin:0,  chain:0,hurry:0,avoidBad:0,seek:0, depth:6, aggr:.4,abil:0,timing:0,trap:0,spoog:0},
+ {name:'Normal', think:.15,idle:.07,wrong:.02,drop:.60,margin:.2, chain:0,hurry:0,avoidBad:1,seek:6, depth:9, aggr:1,abil:1,timing:0,trap:0,spoog:0},
+ {name:'Hard',   think:.08,idle:.02,wrong:0,  drop:.85,margin:.3, chain:1,hurry:1,avoidBad:2,seek:14,depth:13,aggr:1.3,abil:2,timing:.6,trap:.5,spoog:0},
+ {name:'Extreme',think:.035,idle:0, wrong:0,  drop:1,  margin:.4, chain:1,hurry:1,avoidBad:2,seek:40,depth:20,aggr:1.7,abil:3,timing:1,trap:1,spoog:1}];
+const lvOf=p=>p.lv!==undefined?p.lv:(demo?2:DIFF);
+function bombCells(e){const out=[[e.x,e.y]];for(const[dx,dy]of DIRS4)for(let k=1;k<=e.b.r;k++){const x=e.x+dx*k,y=e.y+dy*k;if(x<0||y<0||x>=GW||y>=GH||g[y][x]===TILE_SOLID)break;out.push([x,y]);if(g[y][x]===TILE_BRICK)break}return out}
+function computeDanger(P,extra,self){const ds=[],de=[];for(let y=0;y<GH;y++){ds.push(new Array(GW).fill(Infinity));de.push(new Array(GW).fill(Infinity))}
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(fl[y][x]>0){ds[y][x]=0;de[y][x]=fl[y][x]}
+ const bl=bombs.filter(b=>!b.held).concat(extra||[]).map(b=>{let t=b.t;if(b.fly)t=Math.max(t,(1-b.fly.u)*.45);if(b.dud&&!b.dd)t+=3.5;if(b.trig&&b.own!==self&&b.t>.5)t=.4;return{b,x:b.fly?b.fly.tx:Math.round(b.x),y:b.fly?b.fly.ty:Math.round(b.y),t:Math.max(.02,t)}});
+ const cs=bl.map(bombCells);
+ if(P.chain)for(let it=0;it<bl.length;it++){let ch=0;for(let i=0;i<bl.length;i++)for(const[x,y]of cs[i])for(let j=0;j<bl.length;j++){const o=bl[j];if(j!==i&&o.x===x&&o.y===y&&o.t>bl[i].t+.001){o.t=bl[i].t;ch=1}}if(!ch)break}
+ bl.forEach((e,i)=>{for(const[x,y]of cs[i])if(e.t<ds[y][x]){ds[y][x]=e.t;de[y][x]=e.t+FLAME_T}});
+ if(P.hurry&&hurryOrder.length){const base=roundT<120?(120-roundT):-hurryI/10;for(let k=0;k<Math.min(70,hurryOrder.length);k++){const T=base+(k+1)/10-.1,[x,y]=hurryOrder[k];if(T<14&&g[y][x]!==TILE_SOLID&&T<ds[y][x]){ds[y][x]=Math.max(0,T);de[y][x]=Infinity}}}
+ return{ds,de}}
+const MK=.12;
+/* a = time the player's centre enters the cell, c = time to cross one cell */
+const safeAt=(dz,x,y,a,m,c)=>{const s=dz.ds[y][x];return s===Infinity||a+(c||.3)<s-m||a>dz.de[y][x]+MK};
+const finalSafe=(dz,x,y,a,m)=>{const s=dz.ds[y][x];return s===Infinity||a>dz.de[y][x]+MK};
+/* time until the centre crosses into the neighbouring cell, from the player's real position (includes lining up with the lane first) */
+function stepOfs(px,py,sx,sy,dx,dy,spd){const al=dx?Math.abs(py-(sy+.5)):Math.abs(px-(sx+.5)),d=dx>0?(sx+1)-px:dx<0?px-sx:dy>0?(sy+1)-py:py-sy;return(al+Math.max(0,d))/spd}
+function blockedAI(p,P,x,y,allowK){if(blocked(x,y,p,null))return true;const k=pu[y][x];if(k>=0&&P.avoidBad>=1){if(isBadK(k))return true;if(k===12&&allowK!==12)return true}return false}
+function reach(p,P,dz,sx,sy,t0,maxD,allowK,spos,xm){const spd=Math.max(.6,speedOf(p)),c=1/spd,sp=spos||{x:p.x,y:p.y},seen=new Int8Array(GW*GH),out=[],q=[[sx,sy,0,null,t0]];seen[sy*GW+sx]=1;
+ for(let h=0;h<q.length;h++){const[x,y,n,f,a0]=q[h];if(n>=maxD)continue;for(const[dx,dy]of DIRS4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH||seen[ny*GW+nx])continue;if(blockedAI(p,P,nx,ny,allowK))continue;const a=n===0?t0+stepOfs(sp.x,sp.y,sx,sy,dx,dy,spd):a0+c;if(!safeAt(dz,nx,ny,a,P.margin+(xm||0),c))continue;seen[ny*GW+nx]=1;const e=[nx,ny,n+1,f||[dx,dy],a];q.push(e);out.push(e)}}return out}
+function escapes(p,P,dz,sx,sy,t0,skipX,skipY,spos){const spd=Math.max(.6,speedOf(p)),c=1/spd,sp=spos||{x:sx+.5,y:sy+.5},seen=new Int8Array(GW*GH),q=[[sx,sy,0,t0]];seen[sy*GW+sx]=1;
+ for(let h=0;h<q.length;h++){const[x,y,n,a0]=q[h];if(n>=16)continue;for(const[dx,dy]of DIRS4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH||seen[ny*GW+nx]||(nx===skipX&&ny===skipY))continue;if(blockedAI(p,P,nx,ny))continue;const a=n===0?t0+stepOfs(sp.x,sp.y,sx,sy,dx,dy,spd):a0+c;if(!safeAt(dz,nx,ny,a,P.margin,c))continue;seen[ny*GW+nx]=1;if(finalSafe(dz,nx,ny,a,P.margin))return true;q.push([nx,ny,n+1,a])}}return false}
+function canEscape(p,P,x,y,t0,extra,spos){const b=mkBomb(p,x,y);b.ign=[];b.t+=t0;const dz=computeDanger(P,[b].concat(extra||[]),p);return{ok:escapes(p,P,dz,x,y,t0,x,y,spos),dz,b}}
+function gainAt(p,P,x,y,r){let gb=0,gp=0;const hits=[],add=(cx,cy)=>{for(const q of ps)if(q.alive&&q!==p&&Math.floor(q.x)===cx&&Math.floor(q.y)===cy)hits.push(q)};add(x,y);
+ for(const[dx,dy]of DIRS4)for(let k=1;k<=r;k++){const cx=x+dx*k,cy=y+dy*k;if(cx<0||cy<0||cx>=GW||cy>=GH||g[cy][cx]===TILE_SOLID)break;if(g[cy][cx]===TILE_BRICK){gb++;break}const pk=pu[cy][cx];if(pk>=0){if(isBadK(pk)&&P.avoidBad>=2)gp+=6;else if(pk!==12&&!isBadK(pk))gp-=8}add(cx,cy)}return{gb,gp,hits}}
+function wantPU(p,k){if(k===12||isBadK(k))return 0;if(k===0&&p.nb>=8)return 0;if(k===1&&p.fire>=10)return 0;if(k===2&&p.spd>=5)return 0;if(k===3&&p.kick)return 0;
+ if(k===5&&(p.punch||p.trig))return p.punch?0:2;if(k===6&&(p.grab||p.spoog))return p.grab?0:2;if(k===7&&(p.trig||p.jelly||p.punch))return p.trig?0:2;if(k===8&&(p.jelly||p.trig))return p.jelly?0:2;if(k===9&&(p.spoog||p.grab))return p.spoog?0:2;if(k===10&&p.gold)return 0;return PVAL[k]||3}
+/* only nudge toward the middle of the square when well off-centre: a smaller dead zone makes the player overshoot and bob */
+const centerDir=p=>{const ox=Math.floor(p.x)+.5-p.x,oy=Math.floor(p.y)+.5-p.y;if(Math.abs(ox)>=Math.abs(oy)&&Math.abs(ox)>.3)return[Math.sign(ox),0];if(Math.abs(oy)>.3)return[0,Math.sign(oy)];return[0,0]};
+function holdLogic(p,h,cx,cy,lv){let bf=-1,bs=-1,bh=false,bsafe=false;
+ for(let f=0;f<4;f++){const[dx,dy]=DIRS[f],[lx,ly]=landing(cx,cy,dx,dy,h),fk2={x:lx,y:ly,r:h.r},ss=!inBlast(fk2,cx,cy),hit=ps.some(q=>q.alive&&q!==p&&inBlast(fk2,Math.floor(q.x),Math.floor(q.y))),sc=(ss?10:0)+(hit?5:0)+(Math.abs(lx-cx)+Math.abs(ly-cy))*.1;if(sc>bs){bs=sc;bf=f;bh=hit;bsafe=ss}}
+ if(bf>=0&&(h.t<1.3||(bh&&bsafe))&&(lv>=3||R()<.9)){p.face=bf;act(p)}}
+function think(p){const lv=lvOf(p),P=AIP[lv],cx=Math.floor(p.x),cy=Math.floor(p.y);p.dir=[0,0];if(p.stun>0)return;
+ const h=bombs.find(b=>b.held===p);if(h){holdLogic(p,h,cx,cy,lv);return}
+ const dz=computeDanger(P,null,p),flip=d=>(dis(p,8)&&lv>=2&&d)?[-d[0],-d[1]]:d;
+ /* --- remote detonation of my own trigger bombs --- */
+ if(P.abil>=1)for(const b of bombs)if(b.own===p&&b.trig&&!b.fly&&!b.held&&b.t>.06){const mine=inBlast(b,cx,cy),foe=ps.some(q=>q.alive&&q!==p&&inBlast(b,Math.floor(q.x),Math.floor(q.y)));if(!mine&&((foe&&(lv>=2||R()<.5))||(lv===1&&R()<.03)||(lv>=3&&b.t<FUSE-.2&&R()<.3))){b.t=.05;break}}
+ /* --- flee anything that is going to blow --- */
+ const here=dz.ds[cy][cx];
+ if(here!==Infinity){let rc=reach(p,P,dz,cx,cy,0,14),Pf=P;if(!rc.some(e=>finalSafe(dz,e[0],e[1],e[4],P.margin))&&lv>=1){for(const mg of[.15,0]){Pf=Object.assign({},P,{margin:mg});const r2=reach(p,Pf,dz,cx,cy,0,14);if(r2.some(e=>finalSafe(dz,e[0],e[1],e[4],mg))){rc=r2;break}}}let e=null;if(p.flee&&tm<p.flee.until)e=rc.find(e=>e[0]===p.flee.x&&e[1]===p.flee.y&&finalSafe(dz,e[0],e[1],e[4],Pf.margin));if(!e){const safe=rc.filter(e=>finalSafe(dz,e[0],e[1],e[4],Pf.margin));e=safe[0]||null;
+   if(e&&lv>=2){/* prefer an open refuge that is hard to trap, away from opponents */let bs=-1e9;for(const c of safe){if(c[2]>e[2]+2)break;let open=0;for(const[dx,dy]of DIRS4){const nx=c[0]+dx,ny=c[1]+dy;if(nx>=0&&ny>=0&&nx<GW&&ny<GH&&!blockedAI(p,P,nx,ny)&&dz.ds[ny][nx]===Infinity)open++}let near=9;for(const q of ps)if(q.alive&&q!==p)near=Math.min(near,Math.abs(Math.floor(q.x)-c[0])+Math.abs(Math.floor(q.y)-c[1]));const sc=open*3+Math.min(near,6)*.6-c[2]*.8;if(sc>bs){bs=sc;e=c}}}}
+  if(e){p.flee={x:e[0],y:e[1],until:tm+40};p.dir=flip(e[3]);return}
+  p.flee=null;
+  /* trapped: grab or punch our way out, else run where the blast comes last */
+  if(P.abil>=2&&p.grab){const b=bombs.find(b=>!b.fly&&!b.held&&Math.round(b.x)===cx&&Math.round(b.y)===cy);if(b){b.held=p;b.mv=null;p.anim={s:'pickup',t:0};sfx('GRAB');return}}
+  if(P.abil>=1&&p.punch)for(let f=0;f<4;f++){const b=bombs.find(b=>!b.fly&&!b.held&&Math.round(b.x)===cx+DIRS[f][0]&&Math.round(b.y)===cy+DIRS[f][1]);if(b){p.face=f;act(p);return}}
+  /* no clean escape: take whichever option stays alive longest, waiting here if the flames around will die down first */
+  const spd=Math.max(.6,speedOf(p)),c=1/spd;let bd=[0,0],bt=dz.ds[cy][cx]-.05;for(const[dx,dy]of DIRS4){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH||blockedAI(p,P,nx,ny))continue;const a=stepOfs(p.x,p.y,cx,cy,dx,dy,spd);if(!safeAt(dz,nx,ny,a,0,c))continue;const t=dz.ds[ny][nx]===Infinity?99:dz.ds[ny][nx];if(t>bt+.15){bt=t;bd=[dx,dy]}}p.dir=flip(bd);return}
+ if(R()<P.idle)return;
+ const free=bombs.filter(b=>b.own===p).length<p.nb&&!dis(p,2)&&!dis(p,3);
+ /* --- abilities --- */
+ if(P.abil>=1&&p.punch)for(let f=0;f<4;f++){const[dx,dy]=DIRS[f],b=bombs.find(b=>!b.fly&&!b.held&&Math.round(b.x)===cx+dx&&Math.round(b.y)===cy+dy);if(!b)continue;const threat=b.t<2.2&&inBlast(b,cx,cy);let off=false;if(P.abil>=2){const[lx,ly]=landing(cx+dx,cy+dy,dx,dy,b),fk2={x:lx,y:ly,r:b.r};off=b.own!==p&&ps.some(q=>q.alive&&q!==p&&inBlast(fk2,Math.floor(q.x),Math.floor(q.y)))&&!inBlast(fk2,cx,cy)}if((threat||off)&&(lv>=3||R()<.75)){p.face=f;act(p);return}}
+ /* --- pick the best thing to do: collect a good powerup, time a random one, or bomb something worthwhile --- */
+ const XM=lv>=1?.9:0,rc=reach(p,P,dz,cx,cy,0,P.depth,undefined,undefined,XM);let best=null,bestS=0;
+ let Pg=P;if(P.avoidBad===1&&rc.length<30){let nb=false;for(const e of[[cx,cy]].concat(rc)){for(const[dx,dy]of DIRS4){const x=e[0]+dx,y=e[1]+dy;if(x>=0&&y>=0&&x<GW&&y<GH&&isBadK(pu[y][x])){nb=true;break}}if(nb)break}if(nb)Pg=Object.assign({},P,{avoidBad:2})}
+ const evalSpot=(x,y,n,f,t)=>{if(!free)return null;const gn=gainAt(p,Pg,x,y,dis(p,4)?1:p.gold?GW:p.fire);let val=gn.gb*3+gn.gp,tr=0;if(lv>=2&&gn.gb){let dm=99;for(const q of ps)if(q.alive&&q!==p)dm=Math.min(dm,Math.abs(Math.floor(q.x)-x)+Math.abs(Math.floor(q.y)-y));val+=gn.gb*1.6*Math.max(0,10-dm)/10*P.aggr}
+  if(gn.hits.length){val+=gn.hits.length*20*P.aggr;if(P.trap&&n<=4){for(const q of gn.hits){const b2=mkBomb(p,x,y);b2.ign=[];const d2=computeDanger(AIP[Math.max(lv,2)],[b2],p);if(!escapes(q,AIP[Math.max(lv,2)],d2,Math.floor(q.x),Math.floor(q.y),0,-1,-1,{x:q.x,y:q.y})){tr+=1}}if(tr)val+=tr*45*P.trap}}
+  if(val<=0)return null;return{x,y,n,f,t,val,score:val-n*1.1,kind:'bomb',tr}};
+ const cand=[];if(free){const e0=evalSpot(cx,cy,0,null,0);if(e0)cand.push(e0);for(const e of rc){const g0=gainAt(p,Pg,e[0],e[1],dis(p,4)?1:p.gold?GW:p.fire);if(g0.gb||g0.hits.length||g0.gp>0){const c=evalSpot(e[0],e[1],e[2],e[3],e[4]);if(c)cand.push(c)}}}
+ const gl=p.goal&&tm<p.goal.until?p.goal:null,stick=c=>{if(gl&&c.x===gl.x&&c.y===gl.y&&c.kind===gl.kind)c.score+=4};cand.forEach(stick);let tried=0;cand.sort((a,b)=>b.score-a.score);
+ const puC=[];if(P.seek>0)for(const e of rc){const k=pu[e[1]][e[0]];if(k>=0&&e[2]<=P.seek){const w=wantPU(p,k);if(w>0)puC.push({x:e[0],y:e[1],n:e[2],f:e[3],score:w*3-e[2]*1.2,kind:'pu'})}}
+ /* random powerup: its icon cycles, so the item you get depends on the moment you step on it */
+ if(P.timing>0&&!(p.skipRnd>tm)){const rr=reach(p,P,dz,cx,cy,0,Math.min(P.depth,12),12,undefined,XM);for(const e of rr){if(pu[e[1]][e[0]]!==12)continue;
+   if(e[2]>1){puC.push({x:e[0],y:e[1],n:e[2],f:e[3],score:22-e[2]*1.2,kind:'rnd'})}
+   else{const sp=Math.max(.6,speedOf(p)),d=e[3],ahead=stepOfs(p.x,p.y,cx,cy,d[0],d[1],sp)*60+1.5,kAt=fr=>RCYC[(((tm+fr)|0)>>3)%12];let ok;
+    if(P.timing>=1){const kk=kAt(ahead);ok=[-2,0,2].every(o=>!isBadK(kAt(ahead+o)))&&wantPU(p,kk)>=((p.rwait||0)>80?1:6)}else{let idx=((tm+ahead|0)>>3)%12;const jr=((tm>>6)*7+p.i*3)%10;if(jr<3)idx=(idx+(jr===0?-1:1)+12)%12;ok=!isBadK(RCYC[idx])}
+    if(ok){puC.push({x:e[0],y:e[1],n:1,f:e[3],score:40,kind:'rnd'})}else{p.rwait=(p.rwait||0)+1;if(p.rwait>150){p.skipRnd=tm+600;p.rwait=0}puC.push({x:e[0],y:e[1],n:1,f:[0,0],score:14,kind:'hold'})}}}}
+ puC.forEach(stick);puC.sort((a,b)=>b.score-a.score);
+ const top=puC[0];
+ const useBomb=()=>{for(const c of cand){if(tried++>4)break;if(c.n>0){const ce=canEscape(p,P,c.x,c.y,c.t+.5/Math.max(.6,speedOf(p)));if(!ce.ok)continue;if(c.n>6&&c.val<12)continue;return c}else{const ce=canEscape(p,P,c.x,c.y,0,null,{x:p.x,y:p.y});if(ce.ok)return c}}return null};
+ const bomb=useBomb();
+ let act2=null;if(top&&(!bomb||top.score>=bomb.score))act2=top;else if(bomb)act2=bomb;
+ /* hurry squeeze: the last squares to close are the safest, so head there unless there is a real kill on offer */
+ if(lv>=3&&roundT>=105&&hurryOrder.length&&!(act2&&act2.kind==='bomb'&&act2.val>=20)){const base=roundT<120?(120-roundT):-hurryI/10,cl={};for(let k=0;k<hurryOrder.length;k++)cl[hurryOrder[k][1]*GW+hurryOrder[k][0]]=base+(k+1)/10;
+  let bt=cl[cy*GW+cx]!==undefined?cl[cy*GW+cx]*3:-1,bw=null;for(const e of rc){const T=cl[e[1]*GW+e[0]];if(T===undefined)continue;const sc=T*3-e[2]*.3;if(sc>bt+.8){bt=sc;bw=e}}
+  if(bw){p.dir=flip(bw[3]);return}if(cl[cy*GW+cx]!==undefined){p.dir=centerDir(p);return}}
+ if(act2){
+  if(act2.kind==='bomb'&&act2.n===0){if(R()<P.drop){if(drop(p)){
+     if(P.abil>=2&&p.grab&&lv>=3&&ps.some(q=>q.alive&&q!==p&&((Math.floor(q.x)===cx&&Math.abs(Math.floor(q.y)-cy)>=3&&Math.abs(Math.floor(q.y)-cy)<=7)||(Math.floor(q.y)===cy&&Math.abs(Math.floor(q.x)-cx)>=3&&Math.abs(Math.floor(q.x)-cx)<=7)))){const b=bombs.find(b=>b.own===p&&!b.fly&&!b.held&&Math.round(b.x)===cx&&Math.round(b.y)===cy);if(b){b.held=p;b.mv=null;p.anim={s:'pickup',t:0};sfx('GRAB');return}}
+     if(P.spoog&&p.spoog&&!p.gold&&p.fire<=4){let bf=-1,bn=0;for(let f=0;f<4;f++){const[dx,dy]=DIRS[f];let n=0,hit=false;for(let k=1;k<=9;k++){const x=cx+dx*k,y=cy+dy*k;if(x<0||y<0||x>=GW||y>=GH||g[y][x]||bombs.some(o=>!o.fly&&!o.held&&Math.round(o.x)===x&&Math.round(o.y)===y))break;n++;if(ps.some(q=>q.alive&&q!==p&&Math.abs(Math.floor(q.x)-x)<=1&&Math.abs(Math.floor(q.y)-y)<=1))hit=true}if(hit&&n>bn&&n<=Math.min(3,p.nb-1)){bn=n;bf=f}}
+      if(bf>=0){const[dx,dy]=DIRS[bf],ex=[];for(let k=1;k<=bn;k++){const b=mkBomb(p,cx+dx*k,cy+dy*k);b.ign=[];ex.push(b)}const ce=canEscape(p,P,cx,cy,0,ex);if(ce.ok){p.face=bf;spoog(p)}}}
+    p.goal=null;const dz2=computeDanger(P,null,p),rc2=reach(p,P,dz2,cx,cy,0,14),e=rc2.find(e=>finalSafe(dz2,e[0],e[1],e[4],P.margin));if(e)p.dir=flip(e[3]);return}}return}
+  p.goal={x:act2.x,y:act2.y,kind:act2.kind,until:tm+55};p.dir=(act2.f&&(act2.f[0]||act2.f[1]))?flip(act2.f):centerDir(p);if(P.wrong&&R()<P.wrong){const o=DIRS4[R()*4|0];if(!blockedAI(p,P,cx+o[0],cy+o[1]))p.dir=o}return}
+ /* nothing useful: settle in the middle of the square; with bombs in hand, wander steadily toward the nearest opponent */
+ if(!free){p.dir=centerDir(p);return}
+ let tgt=null,td=1e9;for(const q of ps)if(q.alive&&q!==p){const d=Math.abs(Math.floor(q.x)-cx)+Math.abs(Math.floor(q.y)-cy);if(d<td){td=d;tgt=q}}
+ if(!tgt||td<=2){p.dir=centerDir(p);return}
+ const wp=p.wander&&tm<p.wander.until?rc.find(e=>e[0]===p.wander.x&&e[1]===p.wander.y):null;
+ if(wp){p.dir=flip(wp[3]);return}
+ let bw=null,bd=1e9;for(const e of rc){if(e[2]<2)continue;const d=Math.abs(e[0]-Math.floor(tgt.x))+Math.abs(e[1]-Math.floor(tgt.y))+e[2]*.01;if(d<bd){bd=d;bw=e}}
+ if(bw&&bd<td-.5){p.wander={x:bw[0],y:bw[1],until:tm+50};p.dir=flip(bw[3])}else p.dir=centerDir(p);
+ if(P.wrong&&R()<P.wrong){const o=DIRS4[R()*4|0];if(!blockedAI(p,P,cx+o[0],cy+o[1]))p.dir=o}}
+
 function update(){const inp=readInput();tm++;if(st!==lastSt){lastSt=st;idle=0}
  if(demo&&(inp.x||inp.y||inp.b||inp.s||inp.a||inp.n)){endDemo();if(inp.s||inp.b){wins=[0,0,0,0];roundNo=0;stopMusic();newRound()}return}
  if(st==='title'){if(inp.x||inp.y||inp.n||inp.l||inp.r||inp.b||inp.s||inp.a)idle=0;else if(++idle>1200&&!paused)startDemo();if(inp.e){openEditor();return}if(inp.n){nCpu=inp.n;sfx('LETTER')}if(SCH&&(inp.l||inp.r)){schI=(schI+(inp.r?1:SCH.length-1))%SCH.length;sfx('LETTER')}if(inp.s||inp.b){wins=[0,0,0,0];roundNo=0;stopMusic();sfx('MENUEXIT');newRound()}return}
  if(paused)return;const dt=1/60;
  if(st==='play'||st==='over'){if(shake>0)shake-=dt;
   if(st==='play'){roundT+=dt;if(roundT>120&&!testMode){hurry=1;if(!hurryI)sfx('HURRY');hurryI+=dt*10;while(hurryI>=1&&hurryOrder.length){hurryI--;const[x,y]=hurryOrder.shift();if(g[y][x]===TILE_SOLID)continue;g[y][x]=TILE_SOLID;pu[y][x]=-1;fl[y][x]=0;sfx('HURRY_BRICK');for(const b of bombs)if(Math.round(b.x)===x&&Math.round(b.y)===y)b.t=0;for(const p of ps)if(Math.floor(p.x)===x&&Math.floor(p.y)===y)kill(p)}}}
-  for(const b of bombs){b.t-=dt;if(b.held){b.x=Math.floor(b.held.x);b.y=Math.floor(b.held.y);b.mv=null;continue}if(b.fly){const f=b.fly;f.u+=dt/.45;if(f.u>=1){b.x=f.tx;b.y=f.ty;b.fly=null;b.ign=null;sfx('LAND');for(const q of ps)if(q.alive&&!q.stun&&Math.floor(q.x)===f.tx&&Math.floor(q.y)===f.ty){q.stun=2.2;sfx('HIT')}}else{b.x=f.sx+(f.tx-f.sx)*f.u;b.y=f.sy+(f.ty-f.sy)*f.u}continue}if(b.ign)b.ign=b.ign.filter(p=>Math.abs(p.x-(b.x+.5))<.9&&Math.abs(p.y-(b.y+.5))<.9);
+  for(const b of bombs){b.t-=dt;if(b.held){b.x=Math.floor(b.held.x);b.y=Math.floor(b.held.y);b.mv=null;continue}if(b.fly){const f=b.fly;f.u+=dt/.45;if(f.u>=1){b.x=f.tx;b.y=f.ty;b.fly=null;b.ign=ps.filter(q=>q.alive&&Math.abs(q.x-(f.tx+.5))<.9&&Math.abs(q.y-(f.ty+.5))<.9);sfx('LAND');for(const q of ps)if(q.alive&&!q.stun&&Math.floor(q.x)===f.tx&&Math.floor(q.y)===f.ty){q.stun=2.2;sfx('HIT')}}else{b.x=f.sx+(f.tx-f.sx)*f.u;b.y=f.sy+(f.ty-f.sy)*f.u}continue}if(b.ign)b.ign=b.ign.filter(p=>Math.abs(p.x-(b.x+.5))<.9&&Math.abs(p.y-(b.y+.5))<.9);
    if(b.mv){const nx=b.x+b.mv[0]*7*dt,ny=b.y+b.mv[1]*7*dt,tx=Math.round(nx+b.mv[0]*.5),ty=Math.round(ny+b.mv[1]*.5);if(blocked(tx,ty,null,b)||ps.some(p=>p.alive&&Math.floor(p.x)===tx&&Math.floor(p.y)===ty)){b.x=Math.round(b.x);b.y=Math.round(b.y);if(b.jelly&&!blocked(b.x-b.mv[0],b.y-b.mv[1],null,b)){b.mv=[-b.mv[0],-b.mv[1]];sfx('BOUNCE')}else{b.mv=null;if(!b.jelly)sfx('STOP')}}else{b.x=nx;b.y=ny}}}
   for(let i=0;i<8;i++)for(const b of bombs)if(b.t<=0&&!b.fly){if(b.dud&&!b.dd){b.dd=1;b.t=3+R()*2}else explode(b)}bombs=bombs.filter(b=>!b.dead);
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(fl[y][x]>0)fl[y][x]-=dt;if(bx[y][x]>0)bx[y][x]-=dt}
   for(const p of ps){if(!p.alive){p.dead+=dt;continue}
    if(sick(p))for(const k in p.ds)if(p.ds[k]>0){p.ds[k]-=dt;p.da[k]=(p.da[k]||0)+dt}if(p.anim&&(p.anim.t+=dt)>.45)p.anim=null;
-   let ix=0,iy=0;if(st==='play'){if(p.ai){p.thk-=dt;if(p.thk<=0){p.thk=[.28,.12,.07][LV()];think(p)}[ix,iy]=p.dir||[0,0]}else{ix=inp.x;iy=inp.y;if(inp.b&&!(p.spoog&&spoog(p)))drop(p);if(inp.a)act(p)}}
+   let ix=0,iy=0;if(st==='play'){if(p.ai){p.thk-=dt;if(p.thk<=0){p.thk=AIP[lvOf(p)].think*(.85+R()*.3);think(p)}[ix,iy]=p.dir||[0,0]}else{ix=inp.x;iy=inp.y;if(inp.b&&!(p.spoog&&spoog(p)))drop(p);if(inp.a)act(p)}}
    if(p.stun>0){p.stun-=dt;ix=iy=0}
    if(dis(p,8)){ix=-ix;iy=-iy}
    if(dis(p,3)&&st==='play'&&tm%12===0)drop(p);
@@ -391,7 +475,7 @@ function render0(){X.save();X.clearRect(0,0,W,H);
  X.textAlign='center';
  if(st==='over'&&rdraw&&ART&&ART.dr.complete){X.drawImage(ART.dr,0,0,W,H);X.restore();return}
  if(st==='roulette'){drawRoulette();X.restore();return}
- if(st==='title'){if(ART){X.fillStyle='rgba(0,0,0,.65)';X.fillRect(0,H*.7,W,H*.3)}else{X.fillStyle='#34e0ff';X.font='bold '+(W/11|0)+'px Impact,sans-serif';X.fillText('ATOMIC',W/2,H*.3);X.fillStyle='#ff3d9a';X.fillText('BOMBERMAN',W/2,H*.5)}X.textAlign='center';X.fillStyle='#ffd34d';X.font=(W/40|0)+'px Arial';X.fillText('ENTER / SPACE to start  -  CPU opponents: '+nCpu+' (keys 1-3)',W/2,H*.75);X.fillStyle='#a99cc4';X.font=(W/55|0)+'px Arial';X.fillText('Stage (Left/Right): '+(SCH?SCH[schI].n+(SCH[schI].custom?' (custom)':''):'classic'),W/2,H*.8);X.fillText('First to 3 wins.  CPU: '+['Easy','Normal','Hard'][DIFF]+'  (gear: settings, E: map editor, F: fullscreen)',W/2,H*.86);X.restore();return}
+ if(st==='title'){if(ART){X.fillStyle='rgba(0,0,0,.65)';X.fillRect(0,H*.7,W,H*.3)}else{X.fillStyle='#34e0ff';X.font='bold '+(W/11|0)+'px Impact,sans-serif';X.fillText('ATOMIC',W/2,H*.3);X.fillStyle='#ff3d9a';X.fillText('BOMBERMAN',W/2,H*.5)}X.textAlign='center';X.fillStyle='#ffd34d';X.font=(W/40|0)+'px Arial';X.fillText('ENTER / SPACE to start  -  CPU opponents: '+nCpu+' (keys 1-3)',W/2,H*.75);X.fillStyle='#a99cc4';X.font=(W/55|0)+'px Arial';X.fillText('Stage (Left/Right): '+(SCH?SCH[schI].n+(SCH[schI].custom?' (custom)':''):'classic'),W/2,H*.8);X.fillText('First to 3 wins.  CPU: '+AIP[DIFF].name+'  (gear: settings, E: map editor, F: fullscreen)',W/2,H*.86);X.restore();return}
  if(st==='match'){const w=Math.max(0,wins.indexOf(Math.max(...wins))),y=ART?.93:.5;X.lineWidth=6;X.strokeStyle='#000';X.fillStyle='#ffd34d';X.font='bold '+(H/13|0)+'px Impact,Arial';const t=NAMES[w]+' WINS THE MATCH!';X.strokeText(t,W/2,H*y);X.fillText(t,W/2,H*y);X.font=(H/30|0)+'px Arial';X.fillStyle='#fff';X.lineWidth=4;X.strokeText('ENTER: match results',W/2,H*(y+.05));X.fillText('ENTER: match results',W/2,H*(y+.05));X.restore();return}
  if(st==='results'){drawResults();X.restore();return}
  if(shake>0)X.translate((R()-.5)*8*shake*4,(R()-.5)*8*shake*4);
@@ -406,7 +490,7 @@ function render0(){X.save();X.clearRect(0,0,W,H);
  ps.forEach((p,i)=>{X.fillStyle=COL[i];const lx=10+i*(W/4);X.fillText(NAMES[i]+(gold&&gold.i===i?' GOLD':'')+'  wins '+wins[i],lx,H*.05);X.font=(H/42|0)+'px Arial';X.fillText('B'+p.nb+' F'+p.fire+' S'+p.spd+[p.kick&&'Kick',p.punch&&'Punch',p.grab&&'Grab',p.trig&&'Trig',p.jelly&&'Jelly',p.spoog&&'Spooge',p.gold&&'MaxFlame',sick(p)&&'SICK'].filter(Boolean).map(t=>' '+t).join(''),lx,H*.085);X.font='bold '+(H/28|0)+'px Arial'});
  X.textAlign='center';if(hurry&&tm%40<24){X.fillStyle='#ff3d5a';X.font='bold '+(H/12|0)+'px Impact';X.fillText('HURRY!',W/2,H*.5)}
  if(st==='over'){X.fillStyle='rgba(8,3,20,.6)';X.fillRect(0,H*.4,W,H*.2);X.fillStyle='#ffd34d';X.font='bold '+(H/14|0)+'px Impact';X.fillText(msg,W/2,H*.53)}}
-const VER='v1.15';
+const VER='v1.16';
 function render(){render0();X.save();
  if(demo&&tm%90<60){X.textAlign='center';X.font='bold '+(H/11|0)+'px Impact,Arial';X.lineWidth=7;X.strokeStyle='#000';X.fillStyle='#ffd34d';X.strokeText('PRESS ENTER TO PLAY',W/2,H*.52);X.fillText('PRESS ENTER TO PLAY',W/2,H*.52)}
  if(testMode){X.textAlign='center';X.font='bold '+(H/38|0)+'px Arial';X.lineWidth=3;X.strokeStyle='rgba(0,0,0,.8)';X.fillStyle='#7dff6a';X.strokeText('TEST MAP  -  Esc: menu',W/2,H*.988);X.fillText('TEST MAP  -  Esc: menu',W/2,H*.988)}
