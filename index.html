@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Atomic Bomberman v1.16</title>
+<title>Atomic Bomberman v1.16c</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0612}
 html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
@@ -252,7 +252,11 @@ const TILE_SOLID=1,TILE_BRICK=2,FUSE=2,FLAME_T=.55,SPEED=[3.4,0,0];
 const STARTS=[[0,0],[GW-1,GH-1],[GW-1,0],[0,GH-1]],NAMES=['P1','CPU 2','CPU 3','CPU 4'],COL=['#34e0ff','#ff3d5a','#ffd34d','#7dff6a'],HUE=['none','hue-rotate(120deg)','hue-rotate(200deg)','hue-rotate(290deg)'];
 const BH=HUE.slice(),GOLDF='sepia(1) saturate(4) brightness(1.1)',RK=[0,1,2,3,5,6,7,8,9],RN=['Extra Bomb','Extra Flame','Skates','Boot (kick)','Boxing Glove (punch)','Grab Glove','Remote Trigger','Jelly Bombs','BRAKE (slower!)'];
 let gold=null,rw=null,goldOn=true,rdraw=false,DIFF=1;try{const v=localStorage.getItem('abdiff');DIFF=v===null?1:+v;if(!(DIFF>=0&&DIFF<=3))DIFF=1}catch(e){DIFF=1}
-$('diff').value=DIFF;$('diff').onchange=e=>{DIFF=+e.target.value;try{localStorage.setItem('abdiff',DIFF)}catch(_){}};const VIC=[4,3,7,8];try{goldOn=localStorage.getItem('abgold')!=='0'}catch(e){}
+$('diff').value=DIFF;let diffToast=-999;
+function applyDiff(v){v=+v;if(!(v>=0&&v<=3))return;const was=DIFF;DIFF=v;try{localStorage.setItem('abdiff',DIFF)}catch(_){}
+ if(typeof ps!=='undefined'&&ps)for(const p of ps)if(p&&p.ai){p.thk=0;p.goal=null;p.flee=null;p.wander=null;p.rwait=0;p.skipRnd=0;p.dir=[0,0]}
+ if(v!==was)diffToast=tm}
+$('diff').onchange=e=>applyDiff(e.target.value);$('diff').oninput=e=>applyDiff(e.target.value);const VIC=[4,3,7,8];try{goldOn=localStorage.getItem('abgold')!=='0'}catch(e){}
 $('goldon').checked=goldOn;$('goldon').onchange=e=>{goldOn=e.target.checked;try{localStorage.setItem('abgold',goldOn?'1':'0')}catch(_){}};
 const SICKF='sepia(1) saturate(3) hue-rotate(40deg)',SID=[0,1,4,3,2,5,6,9,10,7,8,11,12],PN=['power bomb','power flame','power skate','power kicker','power disease','power punch','power grab','power trigger','power jelly','power spooge','power goldflame','power disease3','power random'],DN=['north','west','south','east'];
 let hid=[],demo=false,demoN=0,idle=0,lastSt='',svSch=0,svGold=null,bx=[],fk=[],fo=[],st='title',g=[],pu=[],bombs=[],fl=[],ps=[],hurry=0,hurryI=0,hurryOrder=[],roundT=0,msg='',wins=[0,0,0,0],nCpu=3,roundNo=0,shake=0,tm=0,spin=[];
@@ -476,7 +480,7 @@ function render0(){X.save();X.clearRect(0,0,W,H);
  if(st==='over'&&rdraw&&ART&&ART.dr.complete){X.drawImage(ART.dr,0,0,W,H);X.restore();return}
  if(st==='roulette'){drawRoulette();X.restore();return}
  if(st==='title'){if(ART){X.fillStyle='rgba(0,0,0,.65)';X.fillRect(0,H*.7,W,H*.3)}else{X.fillStyle='#34e0ff';X.font='bold '+(W/11|0)+'px Impact,sans-serif';X.fillText('ATOMIC',W/2,H*.3);X.fillStyle='#ff3d9a';X.fillText('BOMBERMAN',W/2,H*.5)}X.textAlign='center';X.fillStyle='#ffd34d';X.font=(W/40|0)+'px Arial';X.fillText('ENTER / SPACE to start  -  CPU opponents: '+nCpu+' (keys 1-3)',W/2,H*.75);X.fillStyle='#a99cc4';X.font=(W/55|0)+'px Arial';X.fillText('Stage (Left/Right): '+(SCH?SCH[schI].n+(SCH[schI].custom?' (custom)':''):'classic'),W/2,H*.8);X.fillText('First to 3 wins.  CPU: '+AIP[DIFF].name+'  (gear: settings, E: map editor, F: fullscreen)',W/2,H*.86);X.restore();return}
- if(st==='match'){const w=Math.max(0,wins.indexOf(Math.max(...wins))),y=ART?.93:.5;X.lineWidth=6;X.strokeStyle='#000';X.fillStyle='#ffd34d';X.font='bold '+(H/13|0)+'px Impact,Arial';const t=NAMES[w]+' WINS THE MATCH!';X.strokeText(t,W/2,H*y);X.fillText(t,W/2,H*y);X.font=(H/30|0)+'px Arial';X.fillStyle='#fff';X.lineWidth=4;X.strokeText('ENTER: match results',W/2,H*(y+.05));X.fillText('ENTER: match results',W/2,H*(y+.05));X.restore();return}
+ if(st==='match'){const w=Math.max(0,wins.indexOf(Math.max(...wins))),y=ART?.93:.5;X.lineWidth=6;X.strokeStyle='#000';X.fillStyle='#ffd34d';X.font='bold '+(H/13|0)+'px Impact,Arial';const t=NAMES[w]+' WINS THE MATCH!';X.strokeText(t,W/2,H*y);X.fillText(t,W/2,H*y);X.font=(H/30|0)+'px Arial';X.fillStyle='#fff';X.lineWidth=4;X.strokeText('ENTER: match results',W/2,H*(y+.032));X.fillText('ENTER: match results',W/2,H*(y+.032));X.restore();return}
  if(st==='results'){drawResults();X.restore();return}
  if(shake>0)X.translate((R()-.5)*8*shake*4,(R()-.5)*8*shake*4);
  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const[px,py]=cell(x,y);if(!ART){X.fillStyle=(x+y)%2?'#160d2a':'#1b1033';X.fillRect(px,py,CW,CH)}if(g[y][x])drawTile(x,y,g[y][x]);else if(pu[y][x]>=0){const k=pu[y][x];if(spr('POWERS',PN[k],k===12?(tm>>3)%12:0,px+20,py+35))continue;c=['#ffd34d','#ff6a3d','#34e0ff','#7dff6a','#c05cff','#ff8a3d','#4dd2ff','#ffe14d','#ff5ad2','#ff9a3d','#ffe14d','#9aff3d','#ffffff'][k];X.fillStyle=c;X.globalAlpha=.9;X.beginPath();X.arc(px+CW/2,py+CH/2,CW*.3+Math.sin(tm/8)*2,0,7);X.fill();X.globalAlpha=1;X.fillStyle='#000';X.font='bold '+(CH*.4|0)+'px Arial';X.fillText(['B','F','S','K','?','P','G','T','J','O','M','E','R'][k],px+CW/2,py+CH*.65)}}
@@ -490,11 +494,13 @@ function render0(){X.save();X.clearRect(0,0,W,H);
  ps.forEach((p,i)=>{X.fillStyle=COL[i];const lx=10+i*(W/4);X.fillText(NAMES[i]+(gold&&gold.i===i?' GOLD':'')+'  wins '+wins[i],lx,H*.05);X.font=(H/42|0)+'px Arial';X.fillText('B'+p.nb+' F'+p.fire+' S'+p.spd+[p.kick&&'Kick',p.punch&&'Punch',p.grab&&'Grab',p.trig&&'Trig',p.jelly&&'Jelly',p.spoog&&'Spooge',p.gold&&'MaxFlame',sick(p)&&'SICK'].filter(Boolean).map(t=>' '+t).join(''),lx,H*.085);X.font='bold '+(H/28|0)+'px Arial'});
  X.textAlign='center';if(hurry&&tm%40<24){X.fillStyle='#ff3d5a';X.font='bold '+(H/12|0)+'px Impact';X.fillText('HURRY!',W/2,H*.5)}
  if(st==='over'){X.fillStyle='rgba(8,3,20,.6)';X.fillRect(0,H*.4,W,H*.2);X.fillStyle='#ffd34d';X.font='bold '+(H/14|0)+'px Impact';X.fillText(msg,W/2,H*.53)}}
-const VER='v1.16';
+const VER='v1.16c';
 function render(){render0();X.save();
+ if(tm-diffToast<150){X.textAlign='center';X.font='bold '+(H/26|0)+'px Arial';X.lineWidth=5;X.strokeStyle='#000';X.fillStyle='#ffd34d';const t='CPU difficulty: '+AIP[DIFF].name;X.strokeText(t,W/2,H*.2);X.fillText(t,W/2,H*.2)}
  if(demo&&tm%90<60){X.textAlign='center';X.font='bold '+(H/11|0)+'px Impact,Arial';X.lineWidth=7;X.strokeStyle='#000';X.fillStyle='#ffd34d';X.strokeText('PRESS ENTER TO PLAY',W/2,H*.52);X.fillText('PRESS ENTER TO PLAY',W/2,H*.52)}
- if(testMode){X.textAlign='center';X.font='bold '+(H/38|0)+'px Arial';X.lineWidth=3;X.strokeStyle='rgba(0,0,0,.8)';X.fillStyle='#7dff6a';X.strokeText('TEST MAP  -  Esc: menu',W/2,H*.988);X.fillText('TEST MAP  -  Esc: menu',W/2,H*.988)}
- X.textAlign='left';X.font='bold '+(H/38|0)+'px Arial';X.lineWidth=3;X.strokeStyle='rgba(0,0,0,.8)';X.fillStyle='rgba(255,255,255,.85)';X.strokeText(VER,H*.012,H*.988);X.fillText(VER,H*.012,H*.988);X.restore()}
+ if(testMode){X.textAlign='center';X.font='bold '+(H/38|0)+'px Arial';X.lineWidth=3;X.strokeStyle='rgba(0,0,0,.8)';X.fillStyle='#7dff6a';X.strokeText('TEST MAP  -  Esc: menu',W/2,H*.95);X.fillText('TEST MAP  -  Esc: menu',W/2,H*.95)}
+ X.textAlign='left';X.font='bold '+(H/38|0)+'px Arial';X.lineWidth=3;X.strokeStyle='rgba(0,0,0,.8)';X.fillStyle='rgba(255,255,255,.85)';X.strokeText(VER,H*.012,H*.988);X.fillText(VER,H*.012,H*.988);
+ if((st==='play'||(st==='over'&&!rdraw))&&!demo){X.textAlign='center';const cl='CPU: '+AIP[DIFF].name;X.strokeText(cl,W/2,H*.988);X.fillText(cl,W/2,H*.988)}X.restore()}
 let last=0,acc=0;function loop(t){acc+=Math.min(100,t-last);last=t;while(acc>=16.67){update();acc-=16.67}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script></body></html>
