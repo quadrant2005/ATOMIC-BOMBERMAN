@@ -541,7 +541,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const mpLS={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const CARDS=['mainmenu','setcard','guide','mpcard','lobby'];
 function showCard(id){for(const c of CARDS)$(c).style.display=c===id?'block':'none'}
-function mpUrlDefault(){return /^https?:/.test(location.protocol)?(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws':'ws://127.0.0.1:8766/ws'}
+function mpUrlDefault(){return /^https?:/.test(location.protocol)?(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws':'ws://127.0.0.1:8666/ws'}
 function note(t){NET.note={t,until:tm+300}}
 function mpStat(t,bad){const e=$('mpstat');e.textContent=t||'';e.style.color=bad?'#ff6a6a':'#a99cc4'}
 
@@ -580,7 +580,7 @@ function mpConnect(then){
  if(NET.ws&&NET.ws.readyState===1&&(NET.on||NET.ws.url===url||NET.ws.url===url.replace(/\/?$/,'/')||NET.ws.url.replace(/\/$/,'')===url.replace(/\/$/,''))){then&&then();return}
  if(NET.ws){const old=NET.ws;NET.ws=null;clearInterval(NET.pt);try{old.close()}catch(e){}}
  mpStat('Connecting to '+url+' ...');let ws;
- try{ws=new WebSocket(url)}catch(e){mpStat('That server address is not valid.',1);return}
+ try{ws=new WebSocket(url)}catch(e){mpStat(location.protocol==='https:'&&/^ws:\/\//i.test(url)?'This page is secure (https), so the browser blocks a plain ws:// connection. Fix: exit fullscreen, click the padlock next to the address bar > Site settings > Insecure content > Allow, reload, and try again. (Or use a wss:// address.)':'That server address is not valid. It should look like ws://name-or-ip:8666/ws',1);return}
  NET.ws=ws;
  ws.onopen=()=>{ws.opened=1;mpStat('Connected.');clearInterval(NET.pt);NET.pt=setInterval(()=>ns({t:'ping',ts:Date.now()}),2000);ns({t:'ping',ts:Date.now()});then&&then()};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}netMsg(m)};
